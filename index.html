@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALCOR Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(26, 26, 46, 0.95);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(138, 43, 226, 0.3);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #8a2be2, #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9d4edd;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #8a2be2, #9d4edd);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(138, 43, 226, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+            background: linear-gradient(135deg, #8a2be2, #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .welcome-msg {
+            background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+            padding: 20px;
+            margin: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #8a2be2;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .welcome-msg h2 {
+            color: #9d4edd;
+            margin-bottom: 5px;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(138, 43, 226, 0.4);
+            border-color: #8a2be2;
+        }
+
+        .stat-card h3 {
+            color: #9d4edd;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .chart-section {
+            background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .chart-section h3 {
+            color: #9d4edd;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .chart {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 20px 0;
+        }
+
+        .bar {
+            width: 40px;
+            background: linear-gradient(to top, #8a2be2, #9d4edd);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            animation: growBar 1s ease;
+        }
+
+        @keyframes growBar {
+            from { height: 0; }
+        }
+
+        .bar span {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #fff;
+        }
+
+        .bitcoin-section {
+            background: linear-gradient(135deg, #1a1a2e, #2d2d44);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .bitcoin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .bitcoin-header h3 {
+            color: #9d4edd;
+            font-size: 20px;
+        }
+
+        .bitcoin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bitcoin-stat {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .bitcoin-stat .label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .bitcoin-stat .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .profit {
+            color: #00ff88;
+        }
+
+        .loss {
+            color: #ff4d4d;
+        }
+
+        .candlestick-chart {
+            height: 250px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px 0;
+        }
+
+        .candle {
+            width: 30px;
+            position: relative;
+            animation: fadeInCandle 0.8s ease;
+        }
+
+        @keyframes fadeInCandle {
+            from { opacity: 0; transform: scaleY(0); }
+            to { opacity: 1; transform: scaleY(1); }
+        }
+
+        .wick {
+            width: 2px;
+            background: #888;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .body {
+            width: 100%;
+            position: absolute;
+            left: 0;
+        }
+
+        .green {
+            background: #00ff88;
+        }
+
+        .red {
+            background: #ff4d4d;
+        }
+
+        .logout-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #8a2be2, #9d4edd);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bitcoin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .chart {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="logo">
+                <h1>VALCOR CLOTHING</h1>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+                <div class="error-msg" id="errorMsg">Invalid credentials!</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <nav class="navbar">
+            <h1>VALCOR CLOTHING ADMIN</h1>
+        </nav>
+
+        <div class="welcome-msg">
+            <h2>Welcome Bablu Choudhary! 👋</h2>
+            <p>Aapke dashboard mein swagat hai</p>
+        </div>
+
+        <div class="container">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>TOTAL ORDERS</h3>
+                    <div class="number">5</div>
+                    <div class="label">Saare orders</div>
+                </div>
+                <div class="stat-card">
+                    <h3>INSTAGRAM ORDERS</h3>
+                    <div class="number">2</div>
+                    <div class="label">Instagram se aaye</div>
+                </div>
+                <div class="stat-card">
+                    <h3>DELIVERED ORDERS</h3>
+                    <div class="number">1</div>
+                    <div class="label">Jaora, Savariya Colony</div>
+                </div>
+                <div class="stat-card">
+                    <h3>PENDING ORDERS</h3>
+                    <div class="number">4</div>
+                    <div class="label">Processing mein</div>
+                </div>
+                <div class="stat-card">
+                    <h3>WEBSITE REACH</h3>
+                    <div class="number">106</div>
+                    <div class="label">Total visitors</div>
+                </div>
+            </div>
+
+            <!-- Orders Chart -->
+            <div class="chart-section">
+                <h3>📊 Weekly Order Analytics</h3>
+                <div class="chart">
+                    <div class="bar" style="height: 60px;"><span>2</span></div>
+                    <div class="bar" style="height: 80px;"><span>3</span></div>
+                    <div class="bar" style="height: 40px;"><span>1</span></div>
+                    <div class="bar" style="height: 100px;"><span>4</span></div>
+                    <div class="bar" style="height: 120px;"><span>5</span></div>
+                    <div class="bar" style="height: 70px;"><span>2</span></div>
+                    <div class="bar" style="height: 90px;"><span>3</span></div>
+                </div>
+            </div>
+
+            <!-- Bitcoin Trading Section -->
+            <div class="bitcoin-section">
+                <div class="bitcoin-header">
+                    <h3>₿ Bitcoin Trading Dashboard</h3>
+                    <div style="color: #00ff88; font-size: 18px; font-weight: bold;">🔥 PROFIT MODE</div>
+                </div>
+
+                <div class="bitcoin-stats">
+                    <div class="bitcoin-stat">
+                        <div class="label">Investment</div>
+                        <div class="value">₹7,000</div>
+                    </div>
+                    <div class="bitcoin-stat">
+                        <div class="label">Current Value</div>
+                        <div class="value profit">₹14,000</div>
+                    </div>
+                    <div class="bitcoin-stat">
+                        <div class="label">Profit</div>
+                        <div class="value profit">+₹7,000</div>
+                    </div>
+                    <div class="bitcoin-stat">
+                        <div class="label">ROI</div>
+                        <div class="value profit">+100%</div>
+                    </div>
+                </div>
+
+                <h3 style="color: #9d4edd; margin: 20px 0;">📈 Live Candlestick Chart</h3>
+                <div class="candlestick-chart" id="candlestickChart"></div>
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        // Login Functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if (username === 'bablu96' && password === 'mungfali') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                generateCandlesticks();
+            } else {
+                errorMsg.style.display = 'block';
+                setTimeout(() => {
+                    errorMsg.style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        // Generate Candlesticks
+        function generateCandlesticks() {
+            const chart = document.getElementById('candlestickChart');
+            const candles = [
+                { high: 180, low: 140, open: 150, close: 170, profit: true },
+                { high: 190, low: 160, open: 170, close: 185, profit: true },
+                { high: 200, low: 170, open: 185, close: 195, profit: true },
+                { high: 210, low: 180, open: 195, close: 200, profit: true },
+                { high: 190, low: 150, open: 200, close: 160, profit: false },
+                { high: 180, low: 150, open: 160, close: 175, profit: true },
+                { high: 200, low: 170, open: 175, close: 190, profit: true },
+                { high: 220, low: 185, open: 190, close: 210, profit: true }
+            ];
+
+            candles.forEach((candle, i) => {
+                const candleDiv = document.createElement('div');
+                candleDiv.className = 'candle';
+                
+                const wickHeight = candle.high - candle.low;
+                const bodyHeight = Math.abs(candle.close - candle.open);
+                const bodyTop = candle.profit ? 
+                    (candle.high - candle.close) : 
+                    (candle.high - candle.open);
+                
+                candleDiv.innerHTML = `
+                    <div class="wick" style="height: ${wickHeight}px;"></div>
+                    <div class="body ${candle.profit ? 'green' : 'red'}" 
+                         style="height: ${bodyHeight}px; top: ${bodyTop}px;"></div>
+                `;
+                
+                setTimeout(() => {
+                    chart.appendChild(candleDiv);
+                }, i * 100);
+            });
+        }
+
+        // Logout Function
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('candlestickChart').innerHTML = '';
+        }
+
+        // Auto refresh candlesticks every 5 seconds
+        setInterval(() => {
+            if (document.getElementById('dashboard').style.display === 'block') {
+                document.getElementById('candlestickChart').innerHTML = '';
+                generateCandlesticks();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
+</script></body>
+</html>
